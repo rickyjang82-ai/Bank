@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+<title>특관자 거래내역</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+:root {
+  --bg:#f0f3f9;
+  --card:#fff;
+  --border:#e2e8f4;
+  --송기명:#3b6fdc;
+  --박인우:#d94f4f;
+  --박철우:#2aa86b;
+  --박지우:#c89a00;
+  --기타:#888;
+  --out:#d94f4f;
+  --in:#2aa86b;
+  --txt:#1a2035;
+  --txt2:#5a6585;
+  --txt3:#9aa3be;
+  --조리원:#e07b3a;
+  --장기현:#8b5cf6;
+  --법무법인:#0891b2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;min-height:100vh;}
+
+/* HEADER */
+.hd{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 1px 8px rgba(0,0,0,.07);}
+.hd-ico{width:34px;height:34px;background:linear-gradient(135deg,#3b6fdc,#6b9af7);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.hd-title{font-size:15px;font-weight:700;}
+.hd-sub{font-size:11px;color:var(--txt3);margin-top:1px;}
+
+.wrap{padding:14px 12px;max-width:600px;margin:0 auto;}
+
+/* SECTION LABEL */
+.sec-label{font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 10px;display:flex;align-items:center;gap:6px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* SUMMARY SCROLL CARDS */
+.cards-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.cards-scroll::-webkit-scrollbar{display:none;}
+.scard{background:var(--card);border-radius:12px;padding:14px;min-width:130px;flex-shrink:0;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.05);position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.sc-송기명::before{background:var(--송기명);}
+.sc-박인우::before{background:var(--박인우);}
+.sc-박철우::before{background:var(--박철우);}
+.sc-박지우::before{background:var(--박지우);}
+.sc-기타::before{background:linear-gradient(90deg,var(--조리원),var(--장기현));}
+.sc-total::before{background:linear-gradient(90deg,#3b6fdc,#2aa86b);}
+.sc-name{font-size:11px;font-weight:700;margin-bottom:8px;}
+.sc-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;}
+.sc-dir{font-size:10px;color:var(--txt3);}
+.sc-amt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
+.sc-cnt{font-size:10px;color:var(--txt3);margin-top:5px;}
+
+/* NOTE BOX */
+.note{background:#fffbea;border:1px solid #f0e08a;border-radius:10px;padding:11px 13px;font-size:12px;color:#7a6000;margin-bottom:4px;}
+.note-title{font-weight:700;margin-bottom:6px;}
+.note-tags{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* TABS */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:10px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--txt2);cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+.tab.act{font-weight:700;}
+.tab-all.act{border-color:#3b6fdc;color:#3b6fdc;background:#eef3ff;}
+.tab-송기명.act{border-color:var(--송기명);color:var(--송기명);background:#eef3ff;}
+.tab-박인우.act{border-color:var(--박인우);color:var(--박인우);background:#fff0f0;}
+.tab-박철우.act{border-color:var(--박철우);color:var(--박철우);background:#edfaf3;}
+.tab-박지우.act{border-color:var(--박지우);color:var(--박지우);background:#fffbea;}
+.tab-기타.act{border-color:#888;color:#555;background:#f5f5f5;}
+.tab .cnt{font-size:10px;opacity:.6;margin-left:4px;}
+
+/* YEAR FILTER */
+.yr-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:10px;}
+.yr-row::-webkit-scrollbar{display:none;}
+.yb{padding:4px 11px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--txt2);font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:'Noto Sans KR',sans-serif;transition:all .12s;}
+.yb.act{background:var(--txt);color:#fff;border-color:var(--txt);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-wrap input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--txt);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;-webkit-appearance:none;}
+.search-wrap input:focus{border-color:#3b6fdc;box-shadow:0 0 0 3px rgba(59,111,220,.1);}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+
+/* STATS BAR */
+.stats-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;gap:0;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.stat-item{flex:1;text-align:center;padding:0 8px;}
+.stat-item+.stat-item{border-left:1px solid var(--border);}
+.stat-val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
+.stat-lbl{font-size:10px;color:var(--txt3);margin-top:1px;}
+
+/* TX CARDS */
+.tx-list{display:flex;flex-direction:column;gap:6px;}
+.tx-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 13px;box-shadow:0 1px 4px rgba(0,0,0,.04);border-left:3px solid transparent;}
+.tx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.tx-name{font-size:13px;font-weight:600;}
+.tx-amt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;}
+.tx-bot{display:flex;justify-content:space-between;align-items:center;margin-top:5px;}
+.tx-meta{font-size:11px;color:var(--txt3);}
+.tx-bal{font-size:11px;color:var(--txt3);text-align:right;}
+.tx-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;}
+.b-조리원{background:#fef0e6;color:var(--조리원);}
+.b-장기현{background:#f3eeff;color:var(--장기현);}
+.b-법무법인{background:#e6f7fb;color:var(--법무법인);}
+.b-기타{background:#f3f4f6;color:#888;}
+
+/* YEAR TABLE (desktop-like on larger screens) */
+.ytable-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.ytable-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;min-width:520px;}
+thead th{background:#f8f9fc;padding:9px 11px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--txt2);border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
+thead th:first-child,thead th:nth-child(2){text-align:left;}
+td{padding:8px 11px;text-align:right;font-size:12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap;}
+td:first-child,td:nth-child(2){text-align:left;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#f8f9fc;}
+.t-out{color:var(--out);}
+.t-in{color:var(--in);}
+tr.trow td{background:#f8f9fc;font-weight:700;border-top:2px solid var(--border);}
+
+/* EMPTY / COUNT */
+.empty{padding:30px;text-align:center;color:var(--txt3);font-size:13px;}
+.tx-count{font-size:11px;color:var(--txt3);padding:10px 0 2px;text-align:right;}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-ico">🏦</div>
+  <div>
+    <div class="hd-title">특관자 거래내역</div>
+    <div class="hd-sub">국민은행 · 2020–2026</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 요약 카드 -->
+  <div class="sec-label">인물별 요약</div>
+  <div class="cards-scroll" id="summaryCards"></div>
+
+  <!-- 연도별 테이블 -->
+  <div class="sec-label">연도별 입출금</div>
+  <div class="ytable-wrap">
+    <div class="ytable-scroll">
+      <table id="yearTable"></table>
+    </div>
+  </div>
+
+  <!-- 기타 안내 -->
+  <div class="sec-label">인물별 상세</div>
+  <div class="note" id="noteBox">
+    <div class="note-title">📌 기타 항목 분류</div>
+    <div class="note-tags">
+      <span class="badge b-조리원">🏥 조리원</span> 송도퀸즈·카렌시아 산후조리원
+      &nbsp;
+      <span class="badge b-장기현">👤 장기현</span> LH장기현 (송기명 모)
+      &nbsp;
+      <span class="badge b-법무법인">⚖️ 법무법인</span> 우리법무법인 제이엘동 (주택취득)
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- 연도 필터 -->
+  <div class="yr-row" id="yrRow"></div>
+
+  <!-- 검색 -->
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input id="searchInput" type="text" placeholder="이름·적요 검색..." autocomplete="off">
+  </div>
+
+  <!-- 통계바 -->
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- 거래 카드 리스트 -->
+  <div class="tx-count" id="txCount"></div>
+  <div class="tx-list" id="txList"></div>
+
+</div>
+
+<script>
+const PERSONS = ['송기명','박인우','박철우','박지우','기타'];
+const PC = {송기명:'#3b6fdc',박인우:'#d94f4f',박철우:'#2aa86b',박지우:'#c89a00',기타:'#888'};
+
+function gitaSub(name){
+  const n=(name||'').replace(/\n/g,' ');
+  if(/조리원|퀸즈|송도/.test(n)) return '조리원';
+  if(/장기현/.test(n)) return '장기현';
+  if(/법무|변호/.test(n)) return '법무법인';
+  return '기타';
+}
+function subBadge(s){
+  const m={조리원:'<span class="badge b-조리원">🏥 조리원</span>',장기현:'<span class="badge b-장기현">👤 장기현</span>',법무법인:'<span class="badge b-법무법인">⚖️ 법무법인</span>',기타:'<span class="badge b-기타">기타</span>'};
+  return m[s]||m['기타'];
+}
+function fmt(n){return n?n.toLocaleString('ko-KR'):'-';}
+
+const raw=[
+  ["2026.04.29 15:17:46","ATM출금","송기명",1000000,0,"15,691,152","2026","송기명"],
+  ["2026.04.29 15:17:06","ATM출금","송기명",1000000,0,"16,691,152","2026","송기명"],
+  ["2026.04.29 15:16:24","ATM출금","송기명",1000000,0,"17,691,152","2026","송기명"],
+  ["2026.04.29 15:15:01","ATM출금","송기명",1000000,0,"18,691,152","2026","송기명"],
+  ["2026.04.29 15:14:21","ATM출금","송기명",1000000,0,"19,691,152","2026","송기명"],
+  ["2026.04.29 14:45:23","ATM출금","송기명",1000000,0,"20,691,152","2026","송기명"],
+  ["2025.11.27 10:42:45","스마트출금","LH장기현",1164000,0,"1,756,300","2025","기타"],
+  ["2025.11.20 09:11:44","스마트출금","송기명",500000,0,"1,120,300","2025","송기명"],
+  ["2025.11.19 11:40:55","인터넷출금이체","우리법무법인 제이엘동",3719002,0,"1,958,300","2025","기타"],
+  ["2025.11.19 11:36:19","인터넷출금이체","우리법무법인 제이엘동",40882400,0,"5,677,302","2025","기타"],
+  ["2025.11.09 15:05:29","전자금융","박인우",0,180000,"7,066,985","2025","박인우"],
+  ["2025.11.09 11:56:56","스마트출금","박인우",180000,0,"6,886,985","2025","박인우"],
+  ["2025.11.06 09:54:15","스마트출금","박철우",1000000,0,"7,066,985","2025","박철우"],
+  ["2025.11.05 19:08:18","인터넷출금이체","우리송기명",4216550,0,"3,948,160","2025","송기명"],
+  ["2025.11.05 16:51:18","전자금융","송도퀸즈그로브산후조",0,4216550,"8,164,710","2025","기타"],
+  ["2025.10.29 12:39:52","전자금융","카렌시아산후조리원",0,500000,"14,695,750","2025","기타"],
+  ["2025.09.24 17:07:53","전자금융","송기명",0,1551190,"9,945,266","2025","송기명"],
+  ["2025.09.13 15:53:44","인터넷출금이체","박지우",3000000,0,"6,610,315","2025","박지우"],
+  ["2025.09.05 14:02:29","전자금융","송도퀸즈그로브산후조",0,4000000,"12,886,084","2025","기타"],
+  ["2025.09.03 21:05:46","인터넷출금이체","박지우",1082000,0,"8,886,084","2025","박지우"],
+  ["2025.08.15 19:59:30","인터넷출금이체","박인우",700000,0,"7,328,415","2025","박인우"],
+  ["2025.08.15 19:51:39","인터넷출금이체","박철우",250000,0,"8,028,415","2025","박철우"],
+  ["2025.08.15 19:42:55","인터넷출금이체","박철우",700000,0,"8,278,415","2025","박철우"],
+  ["2025.08.15 19:16:42","인터넷출금이체","박지우",3000000,0,"8,978,415","2025","박지우"],
+  ["2025.08.05 17:54:08","전자금융","송도퀸즈그로브산후조",0,4000000,"11,180,052","2025","기타"],
+  ["2025.07.08 19:50:20","인터넷출금이체","박철우",3000000,0,"4,461,844","2025","박철우"],
+  ["2025.06.18 14:20:21","스마트출금","박지우",12000000,0,"5,607,244","2025","박지우"],
+  ["2025.06.05 15:09:24","전자금융","송도퀸즈그로브산후조",0,6000000,"20,557,046","2025","기타"],
+  ["2025.06.04 21:01:47","스마트출금","송기명",77000,0,"4,517,244","2025","송기명"],
+  ["2025.05.12 18:05:41","스마트출금","송기명",153000,0,"5,104,644","2025","송기명"],
+  ["2025.05.12 15:32:58","전자금융","주식회사송도퀸즈그",0,6000000,"13,269,040","2025","기타"],
+  ["2025.04.30 13:53:08","스마트출금","박철우",300000,0,"40,895,906","2025","박철우"],
+  ["2025.04.23 18:51:51","스마트출금","박인우",584907,0,"6,005,906","2025","박인우"],
+  ["2025.04.22 16:30:40","스마트출금","박인우",44731,0,"6,590,813","2025","박인우"],
+  ["2025.04.22 14:15:07","전자금융","주식회사송도퀸즈그",0,44731,"6,237,216","2025","기타"],
+  ["2025.04.14 14:55:13","스마트출금","NHF송기명",1351000,0,"6,635,544","2025","송기명"],
+  ["2025.04.11 12:00:44","스마트출금","박인우",2926000,0,"7,855,815","2025","박인우"],
+  ["2025.04.11 11:11:14","전자금융","주식회사송도퀸즈그",0,4318729,"10,781,815","2025","기타"],
+  ["2025.03.02 12:55:48","인터넷출금이체","박지우",100000,0,"4,084,474","2025","박지우"],
+  ["2025.02.26 10:48:37","스마트출금","박인우",420000,0,"3,814,474","2025","박인우"],
+  ["2025.02.25 17:07:05","전자금융","주식회사송도퀸즈그",0,75600,"9,662,146","2025","기타"],
+  ["2025.02.25 15:37:48","스마트출금","박인우",500000,0,"4,234,474","2025","박인우"],
+  ["2025.02.15 19:26:16","인터넷출금이체","박철우",4400000,0,"5,004,474","2025","박철우"],
+  ["2025.01.27 16:31:46","인터넷출금이체","박인우",500000,0,"7,973,266","2025","박인우"],
+  ["2025.01.24 11:25:12","인터넷출금이체","박지우",40000000,0,"2,123,266","2025","박지우"],
+  ["2024.12.15 18:31:24","인터넷출금이체","박인우",200000,0,"4,033,266","2024","박인우"],
+  ["2024.10.25 16:11:58","타행자동","송기명",0,100000,"9,971,953","2024","송기명"],
+  ["2024.10.25 16:11:57","타행자동","송기명",100000,0,"9,871,953","2024","송기명"],
+  ["2024.10.25 10:20:19","타행자동","송기명",0,100000,"10,471,953","2024","송기명"],
+  ["2024.10.25 10:20:19","타행자동","송기명",100000,0,"10,371,953","2024","송기명"],
+  ["2024.10.19 11:48:34","스마트입금","박철우",0,10000000,"39,551,957","2024","박철우"],
+  ["2024.10.18 12:46:38","스마트입금","박철우",0,10000000,"29,551,957","2024","박철우"],
+  ["2024.10.17 13:51:49","스마트입금","박철우",0,10000000,"30,551,957","2024","박철우"],
+  ["2024.10.16 20:11:26","스마트입금","박철우",0,10000000,"17,671,957","2024","박철우"],
+  ["2024.10.09 19:24:43","인터넷출금이체","박지우",3050000,0,"7,156,597","2024","박지우"],
+  ["2024.10.03 12:48:38","인터넷출금이체","박인우",100000,0,"7,682,253","2024","박인우"],
+  ["2024.09.25 16:10:24","타행자동","송기명",0,100000,"8,889,601","2024","송기명"],
+  ["2024.09.25 16:10:23","타행자동","송기명",100000,0,"8,789,601","2024","송기명"],
+  ["2024.09.25 10:19:57","타행자동","송기명",0,100000,"8,889,601","2024","송기명"],
+  ["2024.09.25 10:19:57","타행자동","송기명",100000,0,"8,789,601","2024","송기명"],
+  ["2024.09.23 19:11:45","스마트출금","박철우",220000,0,"9,726,597","2024","박철우"],
+  ["2024.08.26 16:11:14","타행자동","송기명",0,100000,"8,638,660","2024","송기명"],
+  ["2024.08.26 16:11:14","타행자동","송기명",100000,0,"8,538,660","2024","송기명"],
+  ["2024.08.26 10:29:27","타행자동","송기명",0,100000,"8,638,660","2024","송기명"],
+  ["2024.08.26 10:29:26","타행자동","송기명",100000,0,"8,538,660","2024","송기명"],
+  ["2024.07.25 16:10:37","타행자동","송기명",0,100000,"11,469,918","2024","송기명"],
+  ["2024.07.25 16:10:37","타행자동","송기명",100000,0,"11,369,918","2024","송기명"],
+  ["2024.07.25 10:17:35","타행자동","송기명",0,100000,"11,469,918","2024","송기명"],
+  ["2024.07.25 10:17:34","타행자동","송기명",100000,0,"11,369,918","2024","송기명"],
+  ["2024.06.25 16:11:01","타행자동","송기명",0,100000,"11,447,356","2024","송기명"],
+  ["2024.06.25 16:11:01","타행자동","송기명",100000,0,"11,347,356","2024","송기명"],
+  ["2024.06.25 10:17:03","타행자동","송기명",0,100000,"11,417,356","2024","송기명"],
+  ["2024.06.25 10:17:03","타행자동","송기명",100000,0,"11,317,356","2024","송기명"],
+  ["2024.06.21 19:11:50","인터넷출금이체","박철우",300000,0,"4,620,737","2024","박철우"],
+  ["2024.06.21 18:57:15","인터넷출금이체","신한박철우",0,300000,"4,920,737","2024","박철우"],
+  ["2024.06.21 18:57:15","인터넷출금이체","신한박철우",300000,0,"4,620,737","2024","박철우"],
+  ["2024.06.05 19:58:47","인터넷출금이체","신한박철우",300000,0,"1,930,737","2024","박철우"],
+  ["2024.05.27 16:11:48","타행자동","송기명",0,100000,"8,846,255","2024","송기명"],
+  ["2024.05.27 16:11:48","타행자동","송기명",100000,0,"8,746,255","2024","송기명"],
+  ["2024.05.27 10:32:51","타행자동","송기명",0,100000,"8,846,255","2024","송기명"],
+  ["2024.05.27 10:32:51","타행자동","송기명",100000,0,"8,746,255","2024","송기명"],
+  ["2024.04.25 16:10:42","타행자동","송기명",0,100000,"9,685,263","2024","송기명"],
+  ["2024.04.25 16:10:42","타행자동","송기명",100000,0,"9,585,263","2024","송기명"],
+  ["2024.04.25 10:15:04","타행자동","송기명",0,100000,"9,685,263","2024","송기명"],
+  ["2024.04.25 10:15:03","타행자동","송기명",100000,0,"9,585,263","2024","송기명"],
+  ["2024.03.27 18:41:15","인터넷출금이체","송기명",2100000,0,"3,382,827","2024","송기명"],
+  ["2024.03.25 16:12:14","타행자동","송기명",0,100000,"7,292,731","2024","송기명"],
+  ["2024.03.25 16:12:14","타행자동","송기명",100000,0,"7,192,731","2024","송기명"],
+  ["2024.03.25 10:24:58","타행자동","송기명",0,100000,"7,292,731","2024","송기명"],
+  ["2024.03.25 10:24:58","타행자동","송기명",100000,0,"7,192,731","2024","송기명"],
+  ["2024.03.22 17:48:42","인터넷출금이체","박철우",1000000,0,"2,631,721","2024","박철우"],
+  ["2024.02.26 16:10:54","타행자동","송기명",0,100000,"6,399,173","2024","송기명"],
+  ["2024.02.26 16:10:53","타행자동","송기명",100000,0,"6,299,173","2024","송기명"],
+  ["2024.02.26 10:29:51","타행자동","송기명",0,100000,"6,399,173","2024","송기명"],
+  ["2024.02.26 10:29:50","타행자동","송기명",100000,0,"6,299,173","2024","송기명"],
+  ["2024.02.25 18:05:59","인터넷출금이체","박철우",1000000,0,"6,399,173","2024","박철우"],
+  ["2024.01.29 13:03:48","스마트출금","송기명",1000000,0,"6,377,453","2024","송기명"],
+  ["2024.01.25 16:10:49","타행자동","송기명",0,100000,"8,151,254","2024","송기명"],
+  ["2024.01.25 16:10:49","타행자동","송기명",100000,0,"8,051,254","2024","송기명"],
+  ["2024.01.25 10:12:40","타행자동","송기명",0,100000,"8,151,254","2024","송기명"],
+  ["2024.01.25 10:12:39","타행자동","송기명",100000,0,"8,051,254","2024","송기명"],
+  ["2023.12.26 16:10:54","타행자동","송기명",0,100000,"8,616,676","2023","송기명"],
+  ["2023.12.26 16:10:54","타행자동","송기명",100000,0,"8,516,676","2023","송기명"],
+  ["2023.12.26 10:26:48","타행자동","송기명",0,100000,"8,616,676","2023","송기명"],
+  ["2023.12.26 10:26:48","타행자동","송기명",100000,0,"8,516,676","2023","송기명"],
+  ["2023.12.23 20:13:33","인터넷출금이체","송기명",800000,0,"9,116,676","2023","송기명"],
+  ["2023.11.27 10:27:27","타행자동","송기명",100000,0,"9,125,976","2023","송기명"],
+  ["2023.10.25 10:14:47","타행자동","송기명",100000,0,"8,778,872","2023","송기명"],
+  ["2023.09.25 10:26:48","타행자동","송기명",100000,0,"8,319,910","2023","송기명"],
+  ["2023.09.04 14:09:33","CD 공동","송기명",0,522900,"2,729,899","2023","송기명"],
+  ["2023.08.25 10:15:00","타행자동","송기명",100000,0,"5,475,876","2023","송기명"],
+  ["2023.08.18 11:21:37","인터넷출금이체","박인우",22500000,0,"23,856,999","2023","박인우"],
+  ["2023.07.31 19:37:14","인터넷출금이체","박철우",2500000,0,"2,520,606","2023","박철우"],
+  ["2023.07.25 10:14:17","타행자동","송기명",100000,0,"4,076,364","2023","송기명"],
+  ["2023.07.15 19:44:17","CD 공동","송기명",0,3700000,"15,290,606","2023","송기명"],
+  ["2023.06.26 10:28:12","타행자동","송기명",100000,0,"6,748,842","2023","송기명"],
+  ["2023.06.21 21:22:18","전자금융","송기명",0,100000,"7,881,846","2023","송기명"],
+  ["2023.06.20 22:04:37","인터넷출금이체","카뱅박지우",100000,0,"8,416,846","2023","박지우"],
+  ["2023.06.15 15:31:59","CD 공동","송기명",0,1000000,"7,626,846","2023","송기명"],
+  ["2023.06.15 15:30:52","CD 공동","송기명",0,2700000,"6,626,846","2023","송기명"],
+  ["2023.06.14 15:34:14","인터넷출금이체","박인우",300000,0,"3,926,846","2023","박인우"],
+  ["2023.05.28 20:47:19","인터넷출금이체","박철우",1500000,0,"5,129,666","2023","박철우"],
+  ["2023.05.25 10:12:06","타행자동","송기명",100000,0,"7,086,604","2023","송기명"],
+  ["2023.04.27 17:00:22","인터넷출금이체","박인우",5000000,0,"2,317,597","2023","박인우"],
+  ["2023.04.25 10:10:41","타행자동","송기명",100000,0,"9,276,702","2023","송기명"],
+  ["2023.04.17 09:40:44","인터넷출금이체","박인우",300000,0,"25,387,597","2023","박인우"],
+  ["2023.03.27 10:29:21","타행자동","송기명",100000,0,"8,424,700","2023","송기명"],
+  ["2023.02.28 13:45:27","스마트입금","송기명",0,2300000,"15,913,847","2023","송기명"],
+  ["2023.02.27 10:27:04","타행자동","송기명",100000,0,"7,687,284","2023","송기명"],
+  ["2023.02.16 21:12:02","스마트입금","송기명",0,5300000,"12,843,847","2023","송기명"],
+  ["2023.02.09 14:39:11","ATM입금","송기명",0,4300000,"7,188,306","2023","송기명"],
+  ["2023.01.25 10:41:09","타행자동","송기명",100000,0,"9,141,312","2023","송기명"],
+  ["2023.01.07 14:20:50","ATM입금","송기명",0,500000,"33,426,066","2023","송기명"],
+  ["2023.01.06 20:24:46","스마트입금","송기명",0,1000000,"32,926,066","2023","송기명"],
+  ["2023.01.05 18:13:17","ATM입금","송기명",0,1000000,"31,926,066","2023","송기명"],
+  ["2023.01.05 17:15:02","스마트입금","송기명",0,3000000,"30,926,066","2023","송기명"],
+  ["2022.12.26 16:25:02","제휴 CD","송기명",0,1500000,"27,276,466","2022","송기명"],
+  ["2022.12.26 10:26:06","타행자동","송기명",100300,0,"6,828,820","2022","송기명"],
+  ["2022.12.05 18:46:19","스마트입금","송기명",0,3000000,"24,546,466","2022","송기명"],
+  ["2022.11.25 10:12:55","타행자동","송기명",100300,0,"7,369,416","2022","송기명"],
+  ["2022.10.25 10:13:45","타행자동","송기명",100300,0,"6,521,286","2022","송기명"],
+  ["2022.09.26 10:29:02","타행자동","송기명",100300,0,"6,356,026","2022","송기명"],
+  ["2022.08.25 10:13:42","타행자동","송기명",100300,0,"5,049,721","2022","송기명"],
+  ["2022.08.01 07:32:19","인터넷출금이체","박인우",1000000,0,"4,573,888","2022","박인우"],
+  ["2022.07.30 22:35:29","스마트입금","박인우",0,1000000,"5,573,888","2022","박인우"],
+  ["2022.07.25 10:26:01","타행자동","송기명",100300,0,"6,365,400","2022","송기명"],
+  ["2022.06.27 10:35:06","타행자동","송기명",100300,0,"4,628,880","2022","송기명"],
+  ["2022.05.25 10:13:22","타행자동","송기명",100300,0,"6,292,039","2022","송기명"],
+  ["2022.04.25 10:23:41","타행자동","송기명",100300,0,"7,243,589","2022","송기명"],
+  ["2022.03.25 10:11:23","타행자동","송기명",100000,0,"6,476,139","2022","송기명"],
+  ["2022.02.25 10:53:27","타행자동","송기명",100000,0,"5,839,707","2022","송기명"],
+  ["2022.01.25 10:12:16","타행자동","송기명",100000,0,"7,751,197","2022","송기명"],
+  ["2021.12.27 10:31:29","타행자동","송기명",100000,0,"5,465,860","2021","송기명"],
+  ["2021.11.25 10:10:52","타행자동","송기명",100000,0,"6,723,472","2021","송기명"],
+  ["2021.10.25 10:17:15","타행자동","송기명",100000,0,"6,037,026","2021","송기명"],
+  ["2021.10.18 15:02:04","인터넷출금이체","박인우",10000000,0,"10,197,982","2021","박인우"],
+  ["2021.10.06 08:43:35","인터넷출금이체","박철우",3185840,0,"17,573,712","2021","박철우"],
+  ["2021.10.05 21:40:12","스마트입금","박철우",0,3185840,"20,759,552","2021","박철우"],
+  ["2021.10.04 15:56:59","인터넷출금이체","박인우",1000000,0,"17,573,712","2021","박인우"],
+  ["2021.09.27 10:26:16","타행자동","송기명",100000,0,"3,681,776","2021","송기명"],
+  ["2021.08.25 10:07:58","타행자동","송기명",100000,0,"6,121,543","2021","송기명"],
+  ["2021.07.26 10:20:29","타행자동","송기명",100000,0,"8,076,773","2021","송기명"],
+  ["2021.06.25 10:08:39","타행자동","송기명",100000,0,"10,247,908","2021","송기명"],
+  ["2021.06.15 15:46:42","인터넷출금이체","박인우",1000000,0,"11,059,962","2021","박인우"],
+  ["2021.06.11 22:31:26","스마트입금","송기명",0,3200000,"12,059,962","2021","송기명"],
+  ["2021.05.25 10:04:43","타행자동","송기명",100000,0,"9,339,484","2021","송기명"],
+  ["2021.04.26 10:18:56","타행자동","송기명",100000,0,"6,755,890","2021","송기명"],
+  ["2021.04.22 18:24:43","인터넷출금이체","송기명서울주민",6170,0,"2,879,550","2021","송기명"],
+  ["2021.04.21 17:48:49","인터넷출금이체","송기명_JB(주)",2270,0,"2,895,080","2021","송기명"],
+  ["2021.04.13 19:12:26","인터넷출금이체","박인우",4000000,0,"1,941,677","2021","박인우"],
+  ["2021.04.13 19:10:17","인터넷출금이체","박인우",1500000,0,"5,941,677","2021","박인우"],
+  ["2021.04.06 22:35:59","스마트입금","송기명",0,2400000,"7,141,677","2021","송기명"],
+  ["2021.03.25 10:04:00","타행자동","송기명",100000,0,"7,113,946","2021","송기명"],
+  ["2021.03.13 10:48:24","인터넷출금이체","박인우",1000000,0,"3,215,073","2021","박인우"],
+  ["2021.03.10 08:31:58","인터넷출금이체","농협송기명",4400000,0,"3,915,073","2021","송기명"],
+  ["2021.03.10 08:27:10","인터넷출금이체","농협송기명",10000000,0,"8,315,073","2021","송기명"],
+  ["2021.03.10 08:25:19","인터넷출금이체","농협송기명",10000000,0,"18,315,073","2021","송기명"],
+  ["2021.03.10 08:23:08","인터넷출금이체","농협송기명",10000000,0,"28,315,073","2021","송기명"],
+  ["2021.03.10 08:19:54","인터넷출금이체","농협송기명",8600000,0,"38,315,073","2021","송기명"],
+  ["2021.03.05 18:49:24","스마트입금","송기명",0,3000000,"12,915,073","2021","송기명"],
+  ["2021.02.25 10:03:57","타행자동","송기명",100000,0,"7,990,451","2021","송기명"],
+  ["2021.02.22 18:48:50","인터넷출금이체","박인우",500000,0,"7,752,073","2021","박인우"],
+  ["2021.02.19 15:50:54","대체입금","송기명",0,443230,"7,652,073","2021","송기명"],
+  ["2021.02.13 10:50:45","스마트입금","송기명",0,1500000,"7,208,843","2021","송기명"],
+  ["2021.02.11 21:24:53","인터넷출금이체","박지우",200000,0,"3,338,201","2021","박지우"],
+  ["2021.02.11 21:21:47","인터넷출금이체","박인우",500000,0,"3,538,201","2021","박인우"],
+  ["2021.02.11 21:15:31","인터넷출금이체","박철우",200000,0,"4,038,201","2021","박철우"],
+  ["2021.01.25 10:11:10","타행자동","송기명",100000,0,"7,705,285","2021","송기명"],
+  ["2020.12.28 10:26:44","타행자동","송기명",100300,0,"6,544,478","2020","송기명"],
+  ["2020.11.25 10:03:09","타행자동","송기명",100300,0,"268,854,715","2020","송기명"],
+  ["2020.11.20 20:35:34","인터넷출금이체","신한박인우",1000000,0,"265,362,775","2020","박인우"],
+  ["2020.10.26 10:18:39","타행자동","송기명",100300,0,"64,073,030","2020","송기명"],
+  ["2020.09.25 10:03:26","타행자동","송기명",100300,0,"5,904,878","2020","송기명"],
+  ["2020.08.25 10:01:30","타행자동","송기명",100300,0,"8,840,344","2020","송기명"]
+];
+
+// summary cards
+const pTotals={};
+PERSONS.forEach(p=>{
+  const rows=raw.filter(r=>r[7]===p);
+  pTotals[p]={out:rows.reduce((s,r)=>s+r[3],0),in:rows.reduce((s,r)=>s+r[4],0),count:rows.length};
+});
+const totO=raw.reduce((s,r)=>s+r[3],0), totI=raw.reduce((s,r)=>s+r[4],0);
+const sc=document.getElementById('summaryCards');
+[...PERSONS,'total'].forEach(p=>{
+  const isT=p==='total';
+  const t=isT?{out:totO,in:totI,count:raw.length}:pTotals[p];
+  const c=document.createElement('div');
+  c.className=`scard sc-${p}`;
+  c.innerHTML=`<div class="sc-name" style="color:${isT?'#3b6fdc':PC[p]}">${isT?'전체 합계':p}</div>
+    <div class="sc-row"><span class="sc-dir">출금</span><span class="sc-amt t-out">▼ ${fmt(t.out)}</span></div>
+    <div class="sc-row"><span class="sc-dir">입금</span><span class="sc-amt t-in">▲ ${fmt(t.in)}</span></div>
+    <div class="sc-cnt">${t.count}건</div>`;
+  sc.appendChild(c);
+});
+
+// year table
+const years=['2020','2021','2022','2023','2024','2025','2026'];
+const yt=document.getElementById('yearTable');
+const thead=yt.createTHead(); const hr=thead.insertRow();
+['연도','구분',...PERSONS,'합계'].forEach((h,i)=>{
+  const th=document.createElement('th'); th.textContent=h;
+  if(i>=2&&i<2+PERSONS.length) th.style.color=PC[PERSONS[i-2]];
+  if(i>=2) th.style.textAlign='right';
+  hr.appendChild(th);
+});
+const tb=yt.createTBody();
+years.forEach(yr=>{
+  const iv=PERSONS.map(p=>raw.filter(r=>r[6]===yr&&r[7]===p).reduce((s,r)=>s+r[4],0));
+  const ov=PERSONS.map(p=>raw.filter(r=>r[6]===yr&&r[7]===p).reduce((s,r)=>s+r[3],0));
+  const it=iv.reduce((a,b)=>a+b,0), ot=ov.reduce((a,b)=>a+b,0);
+  const ir=tb.insertRow(), or2=tb.insertRow();
+  ir.innerHTML=`<td rowspan="2" style="vertical-align:middle;font-weight:700">${yr}</td><td class="t-in" style="font-size:11px">▲입금</td>${iv.map(v=>`<td class="t-in">${v?fmt(v):'-'}</td>`).join('')}<td class="t-in">${fmt(it)}</td>`;
+  or2.innerHTML=`<td class="t-out" style="font-size:11px">▼출금</td>${ov.map(v=>`<td class="t-out">${v?fmt(v):'-'}</td>`).join('')}<td class="t-out">${fmt(ot)}</td>`;
+});
+const tr2=tb.insertRow(); tr2.className='trow';
+const pOT=PERSONS.map(p=>raw.filter(r=>r[7]===p).reduce((s,r)=>s+r[3],0));
+tr2.innerHTML=`<td colspan="2">합계(출금)</td>${PERSONS.map((_,i)=>`<td class="t-out">${fmt(pOT[i])}</td>`).join('')}<td class="t-out">${fmt(totO)}</td>`;
+
+// interactive section
+let curP='all', curY='all', q='';
+
+function buildTabs(){
+  const el=document.getElementById('tabs'); el.innerHTML='';
+  const mkTab=(p,label,cnt)=>{
+    const b=document.createElement('button');
+    b.className=`tab tab-${p}${curP===p?' act':''}`;
+    b.dataset.p=p;
+    b.innerHTML=`${label}<span class="cnt">${cnt}</span>`;
+    b.onclick=()=>{curP=p;curY='all';q='';document.getElementById('searchInput').value='';render();};
+    el.appendChild(b);
+  };
+  mkTab('all','전체',raw.length);
+  PERSONS.forEach(p=>mkTab(p,p,pTotals[p].count));
+}
+
+function render(){
+  buildTabs();
+  const base=curP==='all'?raw:raw.filter(r=>r[7]===curP);
+  const yrs=[...new Set(base.map(r=>r[6]))].sort();
+
+  // year btns
+  const yr=document.getElementById('yrRow'); yr.innerHTML='';
+  const ab=document.createElement('button'); ab.className='yb'+(curY==='all'?' act':''); ab.textContent='전체';
+  ab.onclick=()=>{curY='all';render();}; yr.appendChild(ab);
+  yrs.forEach(y=>{
+    const b=document.createElement('button'); b.className='yb'+(curY===y?' act':''); b.textContent=y;
+    b.onclick=()=>{curY=y;render();}; yr.appendChild(b);
+  });
+
+  // filter
+  let data=base;
+  if(curY!=='all') data=data.filter(r=>r[6]===curY);
+  if(q){const lq=q.toLowerCase(); data=data.filter(r=>r[0].includes(q)||r[1].toLowerCase().includes(lq)||r[2].toLowerCase().includes(lq));}
+
+  // stats bar
+  const tO2=data.reduce((s,r)=>s+r[3],0), tI2=data.reduce((s,r)=>s+r[4],0);
+  const c=curP==='all'?'#3b6fdc':PC[curP];
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat-item"><div class="stat-val t-out">▼ ${fmt(tO2)}</div><div class="stat-lbl">총 출금</div></div>
+    <div class="stat-item"><div class="stat-val t-in">▲ ${fmt(tI2)}</div><div class="stat-lbl">총 입금</div></div>
+    <div class="stat-item"><div class="stat-val" style="color:${c}">${data.length}</div><div class="stat-lbl">건수</div></div>`;
+
+  document.getElementById('txCount').textContent=`총 ${data.length}건`;
+
+  // note visibility
+  document.getElementById('noteBox').style.display=(curP==='all'||curP==='기타')?'':'none';
+
+  const list=document.getElementById('txList'); list.innerHTML='';
+  if(!data.length){list.innerHTML='<div class="empty">해당 조건의 거래내역이 없습니다.</div>';return;}
+
+  data.forEach(r=>{
+    const isOut=r[3]>0;
+    const pc=PC[r[7]]||'#888';
+    const div=document.createElement('div');
+    div.className='tx-card';
+    div.style.borderLeftColor=pc;
+
+    let tagHtml='';
+    if(curP==='all') tagHtml=`<span class="badge" style="background:${pc}20;color:${pc};font-size:10px">${r[7]}</span>`;
+    if(r[7]==='기타') tagHtml=subBadge(gitaSub(r[2]));
+
+    div.innerHTML=`
+      <div class="tx-top">
+        <div class="tx-name" style="color:${pc}">${r[2]}</div>
+        <div class="tx-amt ${isOut?'t-out':'t-in'}">${isOut?'▼ '+fmt(r[3]):'▲ '+fmt(r[4])}</div>
+      </div>
+      <div class="tx-bot">
+        <div class="tx-meta">${r[0].replace(' ','&nbsp;')} · ${r[1]}</div>
+        <div class="tx-bal">잔액 ${r[5]}</div>
+      </div>
+      ${tagHtml?`<div class="tx-tags">${tagHtml}</div>`:''}`;
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input',e=>{q=e.target.value;render();});
+render();
+</script>
+</body>
+</html>
